@@ -17,8 +17,8 @@ android {
         applicationId = "net.youapps.calcyou"
         minSdk = 23
         targetSdk = 35
-        versionCode = 13
-        versionName = "5.5"
+        versionCode = 14
+        versionName = "5.6"
         // TODO: update 'currentApiVersion' below before each release
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
