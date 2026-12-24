@@ -10,7 +10,7 @@ import java.text.DecimalFormatSymbols
 
 class EventHandler(
     private val context: Context,
-    private val onUpdateHistory: (String) -> Unit
+    private val onUpdateHistory: (expression: String, result: String) -> Unit
 ) {
     private val tokenizer = Tokenizer(context)
     private val evaluator = FormattingEvaluator(tokenizer)
@@ -66,13 +66,16 @@ class EventHandler(
             }
 
             CalculatorEvent.Evaluate -> {
-                onUpdateHistory(currentText.text)
+                val expression = currentText.text.trim()
                 val newText = try {
                     evaluateResult(currentText.text, mode) ?: "Error"
                 } catch (e: Exception) {
                     Toast.makeText(context, e.message ?: e.javaClass.simpleName, Toast.LENGTH_LONG)
                         .show()
                     "Error"
+                }
+                if (expression.isNotEmpty() && newText != "Error" && expression != newText) {
+                    onUpdateHistory(expression, newText)
                 }
                 TextFieldValue(
                     newText,

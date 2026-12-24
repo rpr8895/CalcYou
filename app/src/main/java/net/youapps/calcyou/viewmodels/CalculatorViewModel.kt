@@ -14,40 +14,90 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import net.youapps.calcyou.CalculatorApplication
 import net.youapps.calcyou.data.CalculatorEvent
 import net.youapps.calcyou.data.EventHandler
+import net.youapps.calcyou.data.HistoryEntry
+import net.youapps.calcyou.data.HistoryStore
 import net.youapps.calcyou.data.evaluator.TrigonometricMode
+import net.youapps.calcyou.data.insertText
 
 class CalculatorViewModel(context: Context) : ViewModel() {
 
+    private val historyStore = HistoryStore(context)
     private val eventHandler =
         EventHandler(context, onUpdateHistory = this::onUpdateHistory)
+
     var displayText by mutableStateOf(TextFieldValue(""))
     var resultPreviewText by mutableStateOf<String?>(null)
 
-    var history: MutableList<String> = mutableStateListOf()
+    val history = mutableStateListOf<HistoryEntry>().apply {
+        addAll(historyStore.load())
+    }
 
     val trigonometricMode = mutableStateOf(TrigonometricMode.RADIAN)
 
     fun setExpression(text: String) {
-        displayText = TextFieldValue(text)
+        displayText = TextFieldValue(text, selection = TextRange(text.length))
+        updatePreview()
+    }
+
+    /**
+     * Appends a history result if the current input ends with an operator or opening parenthesis;
+     * otherwise replaces the current expression with the selected result.
+     */
+    fun useHistoryResult(result: String) {
+        val current = displayText.text
+        val lastChar = current.trimEnd().lastOrNull()
+        val shouldAppend = lastChar != null && lastChar in charArrayOf('+', '-', '−', '*', '×', '/', '÷', '^', '(')
+        displayText = if (shouldAppend) {
+            displayText.insertText(result)
+        } else {
+            TextFieldValue(result, selection = TextRange(result.length))
+        }
+        updatePreview()
+    }
+
+    fun deleteHistoryEntry(id: Long) {
+        history.removeAll { it.id == id }
+        historyStore.save(history)
+    }
+
+    fun clearHistory() {
+        history.clear()
+        historyStore.save(history)
     }
 
     fun onEvent(event: CalculatorEvent) {
         displayText = eventHandler.processEvent(event, displayText, trigonometricMode)
         if (displayText.text.isBlank() || event == CalculatorEvent.Evaluate) {
             resultPreviewText = null
-        }
-        // calculate a preview of the expression result on the fly
-        else {
-            runCatching {
-                eventHandler.evaluateResult(displayText.text, trigonometricMode)?.let {
-                    resultPreviewText = it
-                }
-            }
+        } else {
+            updatePreview()
         }
     }
 
-    private fun onUpdateHistory(item: String) {
-        history.add(item)
+    private fun updatePreview() {
+        if (displayText.text.isBlank()) {
+            resultPreviewText = null
+            return
+        }
+        runCatching {
+            resultPreviewText = eventHandler.evaluateResult(displayText.text, trigonometricMode)
+        }.onFailure {
+            resultPreviewText = null
+        }
+    }
+
+    private fun onUpdateHistory(expression: String, result: String) {
+        val entry = HistoryEntry(
+            id = System.nanoTime(),
+            expression = expression,
+            result = result,
+            timestamp = System.currentTimeMillis()
+        )
+        history.add(entry)
+        if (history.size > 100) {
+            history.removeAt(0)
+        }
+        historyStore.save(history)
     }
 
     companion object {

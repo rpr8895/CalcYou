@@ -242,4 +242,10 @@
     <string name="trigonometric_functions">Funcions trigonomètriques</string>
     <string name="favorites">Preferits</string>
     <string name="search">Cerca</string>
+    <string name="history">Historial</string>
+    <string name="clear_history">Buida l\'historial</string>
+    <string name="clear_history_confirm">Vols esborrar tots els càlculs desats de l\'historial?</string>
+    <string name="history_empty">Encara no hi ha càlculs a l\'historial.</string>
+    <string name="clear">Esborra</string>
+    <string name="cancel">Cancel·la</string>
 </resources>
