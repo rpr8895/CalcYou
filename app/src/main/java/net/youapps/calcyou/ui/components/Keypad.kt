@@ -105,18 +105,23 @@ fun CenterKeypad(
             horizontalArrangement = Arrangement.spacedBy(buttonSpacing)
         ) {
             CalculatorButton(
-                iconRes = R.drawable.bracket_l,
-                backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
-                textColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                text = "AC",
+                backgroundColor = MaterialTheme.colorScheme.tertiaryContainer,
+                textColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                textStyle = MaterialTheme.typography.headlineMedium,
                 onClick = {
-                    onEvent(CalculatorEvent.SpecialOperator(SpecialOperator.LBracket))
+                    onEvent(CalculatorEvent.DeleteAll)
                 }
             )
             CalculatorButton(
-                iconRes = R.drawable.bracket_r,
+                text = "( )",
                 backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
                 textColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                textStyle = MaterialTheme.typography.headlineMedium,
                 onClick = {
+                    onEvent(CalculatorEvent.SmartParenthesis)
+                },
+                onLongClick = {
                     onEvent(CalculatorEvent.SpecialOperator(SpecialOperator.RBracket))
                 }
             )
@@ -320,24 +325,27 @@ fun CenterKeypadHorizontal(
                 textStyle = textStyle
             )
             CalculatorButton(
-                iconRes = R.drawable.bracket_l,
+                text = "AC",
                 square = false,
-                backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
-                textColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                backgroundColor = MaterialTheme.colorScheme.tertiaryContainer,
+                textColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                textStyle = textStyle,
                 onClick = {
-                    onEvent(CalculatorEvent.SpecialOperator(SpecialOperator.LBracket))
-                },
-                iconSize = iconSize
+                    onEvent(CalculatorEvent.DeleteAll)
+                }
             )
             CalculatorButton(
-                iconRes = R.drawable.bracket_r,
+                text = "( )",
                 square = false,
                 backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
                 textColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                textStyle = textStyle,
                 onClick = {
-                    onEvent(CalculatorEvent.SpecialOperator(SpecialOperator.RBracket))
+                    onEvent(CalculatorEvent.SmartParenthesis)
                 },
-                iconSize = iconSize
+                onLongClick = {
+                    onEvent(CalculatorEvent.SpecialOperator(SpecialOperator.RBracket))
+                }
             )
 
         }

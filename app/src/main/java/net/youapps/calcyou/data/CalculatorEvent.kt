@@ -5,6 +5,7 @@ sealed interface CalculatorEvent {
     object Evaluate : CalculatorEvent
     object Delete : CalculatorEvent
     object DeleteAll : CalculatorEvent
+    object SmartParenthesis : CalculatorEvent
     object ToggleTrigonometricMode : CalculatorEvent
     data class Number(val number: Int) : CalculatorEvent
     data class Operator(val simpleOperator: SimpleOperator) : CalculatorEvent

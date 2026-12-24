@@ -53,6 +53,21 @@ class EventHandler(
                 TextFieldValue("")
             }
 
+            CalculatorEvent.SmartParenthesis -> {
+                val cursor = currentText.selection.start.coerceIn(0, currentText.text.length)
+                val before = currentText.text.substring(0, cursor)
+                val unclosed = before.count { it == '(' } - before.count { it == ')' }
+                val lastChar = before.trimEnd().lastOrNull()
+                val shouldClose = unclosed > 0 && lastChar != null &&
+                    (lastChar.isDigit() || lastChar in charArrayOf(')', '%', 'π', 'e', '!'))
+                val paren = if (shouldClose) ")" else "("
+                if (mostRecentEvent == CalculatorEvent.Evaluate && !shouldClose) {
+                    TextFieldValue(paren, selection = TextRange(paren.length))
+                } else {
+                    currentText.insertText(paren)
+                }
+            }
+
             CalculatorEvent.Decimal -> {
                 val newText = numberFormat.decimalSeparator.toString()
                 if (mostRecentEvent == CalculatorEvent.Evaluate) {
